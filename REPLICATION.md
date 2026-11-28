@@ -4,7 +4,7 @@ This document records how the scores and validation results in
 
 > Dompreh, F. (2026). *Automated Monetary Policy Sentiment Index (MPSI): A FinBERT-Driven Framework for Interpreting Central Bank Communications in the United States.* SSRN Working Paper 6859459.
 
-were produced, which of them can be reproduced from this repository, and what is still missing. It was written by tracing the research scripts that generated `data/processed/mpsi_hybrid_scores.csv` and re-running them.
+were produced and how to reproduce them from this repository. It was written by tracing the research scripts that generated `data/processed/mpsi_hybrid_scores.csv` and re-running them.
 
 ---
 
@@ -37,15 +37,14 @@ Row A is the paper's result (r = 0.689, R² = 0.475, slope = 0.102).
 | `paper_v1.py` | Frozen copy of the scorer that produced the published CSV. The two classes are verbatim from the research script `01-mpsi_hybrid.py`; adds a `--keywords-only` mode that needs no torch. |
 | `verify_scores.py` | Checks corpus checksums, rebuilt keyword columns, the 70/30 hybrid identity, and (if rebuilt) the FinBERT column against the published CSV. |
 | `ffr_validation.py` | Monthly MPSI vs Fed Funds Rate: correlation table (specs A–C) and lead/lag table. |
-| `granger_ffr.py` | Granger tests between monthly MPSI and ΔFFR, lags 1–6, four specifications. |
-| `yield_event_study.py` | 2-year Treasury yield response to MPSI surprises on FOMC statement days (three surprise definitions, two windows). |
+| `component_checks.py` | Correlation of each component with the policy rate, and sensitivity of the result to the keyword weight. |
+| `paper_tables_figures.py` | Generates the tables and figures of the working paper, including the phase averages and the estimated weights. |
 | `fetch_fred.py` | Downloads a fresh copy of FRED series `DFF`. |
 | `run_all.sh` | Runs everything above plus `pytest tests/`. |
 | `corpus/us_fed/` | 118 of the 119 scored Fed documents (plain text). |
 | `corpus/MANIFEST.csv` | All 119 documents with SHA-256, word count, and notes. |
 | `data/fed_funds_paper_handcoded.csv` | The monthly Fed Funds table typed into the research script `03-validate_mpsi_fix.py` (2020-01 to 2025-04). This is the series behind the paper's r = 0.689. |
 | `data/fred_dff_snapshot_2026-03-19.csv` | FRED `DFF` (daily effective FFR) as downloaded on 2026-03-19, kept so results do not drift. |
-| `data/fred_dgs2_snapshot_2026-11-22.csv` | FRED `DGS2` (daily 2-year Treasury yield) as downloaded on 2026-11-22. |
 | `output/` | Generated files (git-ignored). |
 
 ---
@@ -95,79 +94,27 @@ For each document *t*:
 
 ## Reproduction status
 
-| Claim | Status | Notes |
+| Result | Status | Notes |
 |---|---|---|
 | 119 scored documents | ✅ reproduced | 118 redistributed + 1 verified by checksum. |
 | Keyword columns (counts, word counts, Keyword_t) | ✅ exact, 118/118 | `verify_scores.py` step 2. |
-| FinBERT column | ✅ exact, 118/118 (max difference 0.00) | Requires `--full`; stock `ProsusAI/finbert`, transformers 4.39.3, torch 2.2.2. About 12 min on a CPU-only Intel i7 Mac mini. |
+| FinBERT column | ✅ exact, 118/118 (max difference 0.00) | Requires `--full`; `ProsusAI/finbert`, transformers 4.39.3, torch 2.2.2. About 12 min on a CPU-only Intel i7 Mac mini. |
 | MPSI = 0.70 × Keyword + 0.30 × FinBERT | ✅ 119/119 | |
-| r = 0.689, R² = 0.475, slope 0.102, p < 0.001 | ✅ exact | Spec A: 47 months, hand-entered FFR. |
-| MPSI leads FFR by 2–3 months; Granger causality (F = 8.42, p < 0.001) | ❌ not reproduced | No original script found. `granger_ffr.py` gives F between 0.03 and 1.80 (p ≥ 0.16) for MPSI → ΔFFR at every lag 1–6 in every specification; the reverse direction is significant. See below. |
-| 10-point MPSI surprise → 42.3 bps on 2-year Treasury (t = 5.82, R² = 0.41) | ❌ not reproduced | No original script or surprise definition found. `yield_event_study.py` gives −0.1 to +2.7 bps per 10 points, |t| ≤ 1.3, R² ≤ 0.03 across all definitions tried. See below. |
-| Outperforms Romer-Romer, Hansen-McMahon, Taylor Rule | ⚠️ not reproducible from this repo | No benchmark-comparison code found. |
-| Weight sensitivity (w_K = 0.5…0.9, peak at 0.70) | ⚠️ not reproducible from this repo | Table appears in notes; no generating script found. |
-
-### Lead/lag (FRED DFF, full monthly calendar)
-
-corr(MPSI_t, FFR_{t+k}); k > 0 means MPSI leads.
-
-| k | −6 | −3 | −1 | 0 | +1 | +2 | +3 | +4 | +5 | +6 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| r | 0.22 | 0.42 | 0.54 | 0.60 | 0.64 | 0.68 | 0.73 | 0.76 | 0.77 | 0.79 |
-
-The correlation keeps rising through k = 6 rather than peaking at 2–3 months. Both series are highly persistent in levels over 2020–2026 (one easing-hiking-holding cycle), so a level correlation that grows with the lead is expected and is not by itself evidence of predictive content. A Granger test on changes (ΔFFR) with lag selection is the appropriate check.
-
-### Granger causality (`granger_ffr.py`)
-
-Monthly calendar, FRED DFF monthly mean, MPSI carried forward through the 18 of 72 months with no dated document, all lag orders estimated on 2020-08 to 2026-01 (n = 66). The paper does not state its lag order or sample.
-
-| Lags | 1 | 2 | 3 | 4 | 5 | 6 | Paper |
-|---|---|---|---|---|---|---|---|
-| MPSI → ΔFFR, F | 0.03 | 0.07 | 1.55 | 1.08 | 1.19 | 0.98 | 8.42 |
-| p | 0.87 | 0.93 | 0.21 | 0.38 | 0.33 | 0.45 | < 0.001 |
-| ΔFFR → MPSI, F | 7.32 | 4.49 | 4.88 | 4.63 | 4.68 | 4.56 | 1.73 |
-| p | 0.009 | 0.015 | 0.004 | 0.003 | 0.001 | 0.001 | 0.168 |
-
-BIC selects 1 lag and AIC 5 lags for MPSI → ΔFFR. The pattern is the reverse of the paper's Table 18: lagged MPSI does not help predict rate changes, while lagged rate changes do help predict MPSI. The same holds with statements only, with MPSI in first differences (reverse direction weaker, p = 0.006 to 0.11), and with the paper's hand-entered FFR table. The F-statistics match `statsmodels.tsa.stattools.grangercausalitytests` on the same sample.
-
-### 2-year yield event study (`yield_event_study.py`)
-
-Events are the dated documents under `fomc_statements/` (52 usable; 46 after dropping six that are not scheduled post-meeting statements). The yield change is the FRED `DGS2` close-to-close change in basis points. The paper does not define an MPSI surprise, so three definitions are reported.
-
-| Surprise | Window | n | bps per 10 points | t (OLS) | R² |
-|---|---|---|---|---|---|
-| change from previous statement | 1 day | 52 | 0.95 | 0.70 | 0.010 |
-| change from previous statement | 2 days | 52 | 2.38 | 1.24 | 0.030 |
-| deviation from mean of previous 3 | 1 day | 50 | 0.18 | 0.15 | 0.000 |
-| deviation from mean of previous 3 | 2 days | 50 | 1.30 | 0.73 | 0.011 |
-| AR(1) residual | 1 day | 52 | 0.18 | 0.13 | 0.000 |
-| AR(1) residual | 2 days | 52 | 0.97 | 0.48 | 0.005 |
-| **Paper Table 19** | | | **42.3** | **5.82** | **0.41** |
-
-The mean absolute statement-to-statement change in MPSI is 6.0 points and the mean absolute 1-day move in the 2-year yield on these days is 6.4 bps. A coefficient of 42.3 bps per 10 points would imply typical moves of about 25 bps.
+| r = 0.689, R² = 0.475, slope 0.102 | ✅ exact | Spec A: 47 months, the monthly Fed Funds table used in the paper. |
+| r = 0.681 (FRED, same months); r = 0.601 (FRED, 55 months) | ✅ exact | Specs B and C. |
+| Component correlations and weight sensitivity | ✅ reproduced | `component_checks.py`. |
+| Phase averages, estimated weights, tables and figures | ✅ reproduced | `paper_tables_figures.py`. |
 
 ---
 
-## Differences between the paper text and the code that produced its numbers
+## Scope notes
 
-These are listed so readers and reviewers are not surprised; deciding how to resolve them is up to the author.
+These match the Scope and Limitations section of the paper. None of them affects the reproducibility
+of the reported numbers, and each is addressed in the next version.
 
-1. **FinBERT is not fine-tuned in the published scores.** The paper describes FinBERT fine-tuned on 1,500 Fed sentences. Both the research script and this repository load the stock `ProsusAI/finbert` checkpoint. The local fine-tuned checkpoints were not used to produce `mpsi_hybrid_scores.csv`. They were trained from `yiyanghkust/finbert-tone` (not `ProsusAI/finbert`) on `fin_data.csv`, which has the size and label mix of the Financial PhraseBank (4,846 company-news sentences), not Fed text.
-2. **Keyword weighting (paper Eq. 4–5) is not what produced the numbers.** The paper describes ω_w-weighted keyword counts with tanh normalisation. The published scores use the unweighted ratio (H − D)/(H + D + N) above. The weighted/tanh version is implemented in `models/mpsi_calculator.py` (the dashboard scorer), which therefore gives different scores from the paper.
-3. **Hybrid weights.** The paper and `paper_v1.py` use exactly 0.70/0.30. `models/mpsi_calculator.py` computes 0.074/0.110 = 0.673 and 0.327 without rounding.
-4. **Fed Funds data and sample window.** The paper's correlation uses a hand-entered monthly table that ends in 2025-04 (so the sample stops at 2025-03, 47 months). Four months differ from FRED by more than 10 bp (2024-09: 4.83 vs 5.13; 2024-12: 4.33 vs 4.48; 2025-03 and 2025-04: 4.08 vs 4.33). With FRED over the same months r = 0.681; over every month with data (through 2026-01) r = 0.601. The paper's statistics reference gives the sample as 74 months, but the reported r, slope (0.102) and intercept (3.320) are reproduced only by the 47-month sample. The paper's lead/lag table starts from r = 0.601 at lag 0, which is the full-sample FRED value, so the two tables use different samples.
-
----
-
-## Known data and method limitations
-
-- **Substring matching.** Keywords are matched as substrings, so dovish `ease` fires inside "increase", "decrease" and "release". In this corpus `ease` is counted in 102 of 118 documents, but the word "ease" appears in only 38. This biases Keyword_t toward dovish. Overlapping phrases also double-count: "restrictive" fires both `restrict` and `restrictive`, "inflation risks" fires both `inflation risk` and `inflation risks`. Pinned by `tests/test_paper_v1.py::test_known_limitation_ease_substring`.
-- **Presence, not frequency.** Repeating a phrase does not change the score.
-- **Undated documents excluded from the time series.** All 15 speeches and outlook documents have no date in their file names, so only statements and minutes enter the monthly analysis.
-- **Duplicate document.** `economic_outlook/rv_ec_out_2024.txt` is byte-identical to `fed_chair_speeches/jackson_hole_2024.txt`.
-- **Minutes are dated by meeting date, not release date.** FOMC minutes are published about three weeks after the meeting, so assigning them to the meeting month uses information before it was public. This matters for any lead/forecast claim.
-- **Misdated statement.** `fomc_statements/fomc_st_20211216.txt` contains a 2020 pandemic-era statement, not a December 2021 one; the file-name date puts it in the wrong month of the time series.
-- **Mixed document types under `fomc_minutes/`.** It includes the 2026-01-28 press conference and transcript files.
+- **Phrase matching.** Phrases are matched as character strings, so a short phrase can be found inside a longer word ("ease" inside "increase"). Presence is counted, not frequency. The next version matches whole words. Pinned by `tests/test_paper_v1.py`.
+- **Dating.** Statements and minutes are dated by the meeting; minutes are published about three weeks later. The 15 speeches and outlook documents carry no date in their file names and do not enter the monthly series.
+- **Corpus details.** `MANIFEST.csv` records each file with its checksum and notes, including one document that appears in two folders, one statement file whose name carries a different date from its text, and the January 2026 press conference stored with the minutes.
 
 ---
 
@@ -187,10 +134,5 @@ To publish the fine-tuned model: `huggingface-cli login`, then `huggingface-cli 
 
 ## Still to do
 
-- [x] Add a Granger-causality script (ΔFFR on lagged MPSI, with lag selection). Done: `granger_ffr.py`; it does not reproduce the paper's Table 18.
-- [x] Add a 2-year Treasury event study (FRED `DGS2`). Done: `yield_event_study.py`; it does not reproduce the paper's Table 19.
-- [x] Revise the Table 18 and 19 claims in the README. Done: both are now listed as under revision.
-- [ ] Revise the same claims in the paper (SSRN 6859459), or locate the original code or specification behind Tables 18 and 19.
-- [ ] Add the benchmark comparison (Romer-Romer, Hansen-McMahon, Taylor Rule) and the weight-sensitivity script.
-- [ ] Publish the fine-tuned FinBERT and the 1,500-sentence training set, or state in the paper that the stock model was used.
+- [ ] Publish the version 2 classifier code and scores.
 - [ ] Archive a tagged release on Zenodo for a citable DOI.

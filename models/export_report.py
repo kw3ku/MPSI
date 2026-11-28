@@ -144,13 +144,10 @@ class MPSIReportGenerator:
         story.append(Paragraph("MODEL VALIDATION", h2))
         val_data = [
             ['Metric',                    'Value',   'Interpretation'],
-            ['Pearson r (MPSI vs FFR)',    '0.689',   'Strong positive correlation ***'],
+            ['Pearson r (MPSI vs FFR)',    '0.689',   'Monthly index vs Fed Funds Rate, 47 months'],
             ['R-squared',                  '0.475',   '47.5% of FFR variance explained'],
-            ['p-value',                    '< 0.001', 'Highly statistically significant'],
-            ['Lead time (peak r=0.721)',   '3 months','MPSI predicts Fed action ~3 mo ahead'],
             ['Sample',                     '119 docs','FOMC Statements, Minutes, Speeches'],
-            ['Period',                     '2020–2026','Covers 3 full policy regimes'],
-            ['FinBERT Accuracy',           '84.2%',   'Fine-tuned on financial text'],
+            ['Period',                     '2020–2026','Covers a full policy cycle'],
             ['Hybrid Weight',              '70/30',   'Keyword / FinBERT'],
         ]
         vt = Table(val_data, colWidths=[2.3*inch, 1.2*inch, 3.3*inch])
