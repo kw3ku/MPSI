@@ -9,10 +9,10 @@
         <div class="card" style="margin-bottom:1.5rem;border-color:var(--accent);">
             <div class="card-body" style="padding:2rem;">
                 <h1 style="font-size:1.4rem;font-weight:700;margin-bottom:.5rem;">
-                    Automated Monetary Policy Stance Index (MPSI)
+                    Automated Monetary Policy Sentiment Index (MPSI)
                 </h1>
                 <p style="font-size:14px;color:var(--text-secondary);margin-bottom:1rem;">
-                    A FinBERT-Driven Framework for Quantifying Federal Reserve Communication
+                    A FinBERT-Driven Framework for Interpreting Central Bank Communications in the United States
                 </p>
                 <div style="display:flex;gap:1rem;flex-wrap:wrap;">
                     <span class="tag neutral" style="font-size:12px;padding:4px 10px;">Dompreh, F. (2026)</span>
@@ -65,7 +65,7 @@
             </div>
             <div class="card-body">
                 <p style="font-size:14px;color:var(--text-secondary);line-height:1.75;">
-                    The Monetary Policy Stance Index (MPSI) quantifies the Federal Reserve's communication stance
+                    The Monetary Policy Sentiment Index (MPSI) quantifies the Federal Reserve's communication stance
                     from FOMC statements, meeting minutes, and Chair speeches. The hybrid framework combines
                     domain-specific keyword detection (70%) with the FinBERT language model (30%) to produce a
                     continuous score bounded between −100 (maximally dovish) and +100 (maximally hawkish).
@@ -97,9 +97,9 @@
                     <div>
                         <div style="font-size:13px;font-weight:600;color:var(--accent-light);margin-bottom:.75rem;"><i class="fas fa-key"></i> Component 1: Keyword Detection (70%)</div>
                         <p style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
-                            Domain-specific lexicon of 35+ hawkish terms (tighten, hike, restrictive, inflation risk)
-                            and 35+ dovish terms (accommodate, ease, support, labor market slack) developed for
-                            Fed communication. Weighted net keyword score scaled to [−100, +100].
+                            Lexicon grounded in the Taylor rule: 29 hawkish phrases (tighten, hike, restrictive, inflation risk),
+                            30 dovish phrases (accommodate, ease, support, labor market slack) and 14 neutral phrases, developed for
+                            Fed communication. Net keyword score scaled to [−100, +100].
                         </p>
                     </div>
                     <div>
@@ -115,7 +115,7 @@
                     <div style="font-size:13px;font-weight:600;margin-bottom:.5rem;">Hybrid Formula</div>
                     <pre style="font-size:13px;color:var(--accent-light);font-family:'JetBrains Mono',monospace;">MPSI = 0.70 × MPSI_keyword + 0.30 × MPSI_FinBERT</pre>
                     <div style="font-size:12px;color:var(--text-muted);margin-top:.5rem;">
-                        Fixed weights. Range: [−100, +100]. Threshold: ±10 for Hawkish/Dovish.
+                        Weights from a precision-weighting rule. Range: [−100, +100]. Threshold: ±10 for Hawkish/Dovish.
                     </div>
                 </div>
             </div>
@@ -166,8 +166,9 @@
                 <span class="card-title"><i class="fas fa-bookmark"></i> Citation</span>
             </div>
             <div class="card-body">
-                <pre style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-md);padding:1.25rem;font-size:12px;color:var(--text-secondary);white-space:pre-wrap;font-family:'JetBrains Mono',monospace;">Dompreh, F. (2026). Automated Monetary Policy Stance Index (MPSI):
-A FinBERT-Driven Framework for Quantifying Federal Reserve Communication.
+                <pre style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-md);padding:1.25rem;font-size:12px;color:var(--text-secondary);white-space:pre-wrap;font-family:'JetBrains Mono',monospace;">Dompreh, F. (2026). Automated Monetary Policy Sentiment Index (MPSI):
+A FinBERT-Driven Framework for Interpreting Central Bank Communications
+in the United States.
 SSRN Electronic Journal. https://doi.org/10.2139/ssrn.6859459</pre>
                 <a href="https://ssrn.com/abstract=6859459" target="_blank" rel="noopener" class="btn btn-primary" style="margin-top:1rem;">
                     <i class="fas fa-external-link-alt"></i> View on SSRN
