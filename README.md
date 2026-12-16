@@ -4,7 +4,8 @@ A hybrid NLP framework combining a FinBERT transformer with Taylor Rule-grounded
 
 ## Paper
 
-Dompreh, F. (2026). *Automated Monetary Policy Sentiment Index (MPSI): A FinBERT-Driven Framework for Interpreting Central Bank Communications in the United States.* SSRN Working Paper 6859459.  
+Dompreh, F. (2026). *Automated Monetary Policy Sentiment Index (MPSI): A FinBERT-Driven Framework for Interpreting Central Bank Communications in the United States.* arXiv:2612.23469. Also available as SSRN Working Paper 6859459.  
+https://arxiv.org/abs/2612.23469  
 https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6859459
 
 ## Dashboard
@@ -104,7 +105,10 @@ Note: the dashboard scorer in `models/mpsi_calculator.py` is a later version (we
   institution = {University of Wisconsin--Madison},
   type    = {SSRN Working Paper},
   number  = {6859459},
-  url     = {https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6859459}
+  url     = {https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6859459},
+  eprint  = {2612.23469},
+  archivePrefix = {arXiv},
+  primaryClass  = {econ.GN}
 }
 ```
 
@@ -114,4 +118,4 @@ MIT License — see [LICENSE](LICENSE) file.
 
 ---
 
-*ORCID: [0009-0003-2566-2238](https://orcid.org/0009-0003-2566-2238) · SSRN: 6859459 · Dashboard: fedmpsi.com*
+*ORCID: [0009-0003-2566-2238](https://orcid.org/0009-0003-2566-2238) · arXiv: [2612.23469](https://arxiv.org/abs/2612.23469) · SSRN: 6859459 · Dashboard: fedmpsi.com*

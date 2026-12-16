@@ -2,7 +2,7 @@
 
 This document records how the scores and validation results in
 
-> Dompreh, F. (2026). *Automated Monetary Policy Sentiment Index (MPSI): A FinBERT-Driven Framework for Interpreting Central Bank Communications in the United States.* SSRN Working Paper 6859459.
+> Dompreh, F. (2026). *Automated Monetary Policy Sentiment Index (MPSI): A FinBERT-Driven Framework for Interpreting Central Bank Communications in the United States.* arXiv:2612.23469; SSRN Working Paper 6859459.
 
 were produced and how to reproduce them from this repository. It was written by tracing the research scripts that generated `data/processed/mpsi_hybrid_scores.csv` and re-running them.
 

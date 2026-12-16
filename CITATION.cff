@@ -20,4 +20,11 @@ preferred-citation:
   journal: "SSRN Working Paper"
   number: "6859459"
   year: 2026
-  url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6859459"
+  url: "https://arxiv.org/abs/2612.23469"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.23469"
+      description: "arXiv preprint"
+    - type: url
+      value: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6859459"
+      description: "SSRN working paper"
